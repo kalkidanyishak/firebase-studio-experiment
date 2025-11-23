@@ -12,7 +12,7 @@
     # pkgs.nodePackages.nodemon
   ];
   # Sets environment variables in the workspace
-  env = {};
+  env = { };
   idx = {
     # Search for the extensions you want on https://open-vsx.org/ and use "publisher.id"
     extensions = [
@@ -46,8 +46,23 @@
       };
       # Runs when the workspace is (re)started
       onStart = {
-        # Example: start a background task to watch and re-build backend code
-        # watch-backend = "npm run watch-backend";
+        install-foundry = ''
+          # 1. Check if already installed
+          if ! command -v forge &> /dev/null; then
+            # 2. Download and run the installer only if needed
+            curl -fsSL https://foundry.paradigm.xyz | bash
+            "$HOME/.foundry/bin/foundryup"
+          fi
+
+          # 3. Add to ~/.bashrc only if not already present
+          if ! grep -qF 'export PATH="$HOME/.foundry/bin:$PATH"' ~/.bashrc; then
+            echo 'export PATH="$HOME/.foundry/bin:$PATH"' >> ~/.bashrc
+          fi
+
+          # 4. Ensure PATH is updated in current session
+          export PATH="$HOME/.foundry/bin:$PATH"
+          source ~/.bashrc
+        '';
       };
     };
   };
